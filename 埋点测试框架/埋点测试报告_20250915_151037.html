@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>埋点测试报告</title>
+    <style>
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f7fa; color: #333; line-height: 1.6; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 10px; margin-bottom: 30px; text-align: center; }
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; }
+        .header p { font-size: 1.2em; opacity: 0.9; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); text-align: center; }
+        .stat-number { font-size: 2.5em; font-weight: bold; margin-bottom: 10px; }
+        .stat-label { color: #666; font-size: 1.1em; }
+        .success { color: #10b981; }
+        .warning { color: #f59e0b; }
+        .error { color: #ef4444; }
+        .info { color: #3b82f6; }
+        .section { background: white; margin-bottom: 30px; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .section-header { background: #f8fafc; padding: 20px; border-bottom: 1px solid #e2e8f0; }
+        .section-header h2 { color: #1e293b; font-size: 1.5em; }
+        .section-content { padding: 20px; }
+        .event-item { border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 15px; overflow: hidden; }
+        .event-header { background: #f8fafc; padding: 15px; display: flex; justify-content: space-between; align-items: center; }
+        .event-name { font-weight: bold; color: #1e293b; }
+        .event-meta { font-size: 0.9em; color: #64748b; }
+        .event-details { padding: 15px; background: #fafbfc; }
+        .param-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .param-table th, .param-table td { padding: 8px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        .param-table th { background: #f1f5f9; font-weight: 600; }
+        .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.8em; font-weight: 500; }
+        .badge-success { background: #dcfce7; color: #166534; }
+        .badge-info { background: #dbeafe; color: #1e40af; }
+        .progress-bar { width: 100%; height: 20px; background: #e2e8f0; border-radius: 10px; overflow: hidden; margin: 10px 0; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #10b981, #059669); transition: width 0.3s ease; }
+        .missing-events { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+        .missing-event { background: #fef2f2; border: 1px solid #fecaca; padding: 10px; border-radius: 6px; color: #991b1b; }
+        .screenshot-section { margin-top: 15px; }
+        .screenshot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px; margin-top: 10px; }
+        .screenshot-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 15px; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .screenshot-item:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .screenshot-header { display: flex; align-items: center; margin-bottom: 10px; }
+        .screenshot-icon { font-size: 1.2em; margin-right: 8px; }
+        .screenshot-info { flex: 1; }
+        .screenshot-time { font-weight: 600; color: #1e293b; }
+        .screenshot-count { font-size: 0.9em; color: #64748b; }
+        .screenshot-link { display: inline-block; margin-top: 8px; padding: 6px 12px; background: #3b82f6; color: white; text-decoration: none; border-radius: 4px; font-size: 0.9em; transition: background 0.2s ease; }
+        .screenshot-link:hover { background: #2563eb; }
+        .screenshot-filename { font-size: 0.8em; color: #64748b; margin-top: 4px; word-break: break-all; }
+        .footer { text-align: center; padding: 20px; color: #64748b; font-size: 0.9em; }
+        
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <div class="header">
+            <h1>📊 埋点测试报告</h1>
+            <p>测试时间: 2025-09-15 15:10:29 - 15:10:37</p>
+            <p>测试时长: 0:00:08</p>
+        </div>
+        
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number success">0</div>
+                <div class="stat-label">已发现埋点</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number error">117</div>
+                <div class="stat-label">未发现埋点</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number info">0</div>
+                <div class="stat-label">总触发次数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number error">0.0%</div>
+                <div class="stat-label">覆盖率</div>
+            </div>
+        </div>
+        
+        
+        <div class="section">
+            <div class="section-header">
+                <h2>📈 测试进度</h2>
+            </div>
+            <div class="section-content">
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 0.0%"></div>
+                </div>
+                <p>已完成 0/123 个埋点测试</p>
+            </div>
+        </div>
+        
+        
+        
+        <div class="section">
+            <div class="section-header">
+                <h2>❌ 未发现埋点 (117个)</h2>
+            </div>
+            <div class="section-content">
+                <div class="missing-events">
+        <div class="missing-event">1knzb1</div><div class="missing-event">2u0yzu</div><div class="missing-event">5w0qqk</div><div class="missing-event">6jflnk</div><div class="missing-event">6jxhk5</div><div class="missing-event">6tyle1</div><div class="missing-event">7etzy0</div><div class="missing-event">9d8gtt</div><div class="missing-event">9zyh0c</div><div class="missing-event">First_Pass_Easy</div><div class="missing-event">First_Pass_Hard</div><div class="missing-event">First_Pass_Medium</div><div class="missing-event">Game_Finish</div><div class="missing-event">Game_Start</div><div class="missing-event">Game_Suspend</div><div class="missing-event">Operate_120</div><div class="missing-event">Operate_16</div><div class="missing-event">Operate_24</div><div class="missing-event">Operate_240</div><div class="missing-event">Operate_48</div><div class="missing-event">Operate_72</div><div class="missing-event">Operate_8</div><div class="missing-event">Partly_Pass_Stage_1</div><div class="missing-event">Partly_Pass_Stage_10</div><div class="missing-event">Partly_Pass_Stage_15</div><div class="missing-event">Partly_Pass_Stage_20</div><div class="missing-event">Partly_Pass_Stage_3</div><div class="missing-event">Partly_Pass_Stage_30</div><div class="missing-event">Partly_Pass_Stage_5</div><div class="missing-event">Partly_Pass_Stage_50</div><div class="missing-event">Pass_Stage 15</div><div class="missing-event">Pass_Stage_1</div><div class="missing-event">Pass_Stage_10</div><div class="missing-event">Pass_Stage_20</div><div class="missing-event">Pass_Stage_3</div><div class="missing-event">Pass_Stage_30</div><div class="missing-event">Pass_Stage_5</div><div class="missing-event">Pass_Stage_50</div><div class="missing-event">Play_Minutes_10</div><div class="missing-event">Play_Minutes_15</div><div class="missing-event">Play_Minutes_20</div><div class="missing-event">Play_Minutes_30</div><div class="missing-event">Play_Minutes_45</div><div class="missing-event">Play_Minutes_5</div><div class="missing-event">Play_Minutes_60</div><div class="missing-event">Prop_Use</div><div class="missing-event">ad_impression_revenue</div><div class="missing-event">ad_load_failed</div><div class="missing-event">ad_loaded</div><div class="missing-event">ad_request</div><div class="missing-event">ad_show</div><div class="missing-event">auto_hint</div><div class="missing-event">b6n7ka</div><div class="missing-event">booster_guide</div><div class="missing-event">booster_icon</div><div class="missing-event">booster_popup</div><div class="missing-event">booster_popup_click</div><div class="missing-event">continue_ad_click</div><div class="missing-event">continue_ad_show</div><div class="missing-event">continue_page_click</div><div class="missing-event">continue_page_popup</div><div class="missing-event">eax50a</div><div class="missing-event">game_interstitial_ad_prepare</div><div class="missing-event">game_interstitial_ad_show</div><div class="missing-event">game_over</div><div class="missing-event">game_over_click</div><div class="missing-event">game_over_new_game</div><div class="missing-event">game_reward_ad_prepare</div><div class="missing-event">game_reward_ad_show</div><div class="missing-event">gnmdsu</div><div class="missing-event">gswx88</div><div class="missing-event">hc5ezg</div><div class="missing-event">hg4y5t</div><div class="missing-event">home_page_click</div><div class="missing-event">home_page_new_game</div><div class="missing-event">home_page_open</div><div class="missing-event">it3iq6</div><div class="missing-event">jgg0pe</div><div class="missing-event">jl9w8c</div><div class="missing-event">k8oz59</div><div class="missing-event">loading_page</div><div class="missing-event">loading_page_complete</div><div class="missing-event">n6w2z0</div><div class="missing-event">new_user_guide</div><div class="missing-event">new_user_guide_click</div><div class="missing-event">new_user_guide_page_click</div><div class="missing-event">new_user_guide_skip</div><div class="missing-event">new_user_guide_skip_click</div><div class="missing-event">new_user_guide_skip_popup</div><div class="missing-event">ojpr9v</div><div class="missing-event">prop_ad_click</div><div class="missing-event">prop_ad_reward</div><div class="missing-event">prop_ad_show</div><div class="missing-event">prop_amount_change</div><div class="missing-event">reward_ad_click</div><div class="missing-event">reward_ad_reward</div><div class="missing-event">reward_ad_show_succeed</div><div class="missing-event">reward_ad_trigger</div><div class="missing-event">rwl8tm</div><div class="missing-event">ry9o3v</div><div class="missing-event">s3thd5</div><div class="missing-event">s8ty76</div><div class="missing-event">settings_icon</div><div class="missing-event">settings_language</div><div class="missing-event">settings_language_apply</div><div class="missing-event">settings_restart</div><div class="missing-event">settings_sound</div><div class="missing-event">settings_tutorial</div><div class="missing-event">settings_tutorial_click</div><div class="missing-event">tryfsx</div><div class="missing-event">ufwkva</div><div class="missing-event">vtifix</div><div class="missing-event">w86zi6</div><div class="missing-event">y9xvbk</div><div class="missing-event">zaoueq</div><div class="missing-event">рубрv9</div><div class="missing-event">у2e7xp</div>
+                </div>
+            </div>
+        </div>
+        
+        
+        <div class="footer">
+            <p>报告生成时间: 2025-09-15 15:10:37</p>
+            <p>埋点测试框架 v1.0 - 自动化埋点测试工具</p>
+        </div>
+        
+    </div>
+</body>
+</html>
