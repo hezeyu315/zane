@@ -1,13 +1,16 @@
-# 埋点测试框架 v1.0
+# 埋点测试框架 v1.1
 
-一个结构化、框架化的Android应用埋点测试工具，提供完整的埋点监听、统计、截图和报告生成功能。
+一个结构化、框架化的Android应用埋点测试工具，提供完整的埋点监听、错误日志捕获、统计、截图和报告生成功能。
 
 ## ✨ 主要特性
 
 - 🎯 **多格式日志支持** - 支持Firebase EventLog、FA/FA-SVC、Unity等多种日志格式
+- ⚠️ **错误日志监控** - 并发捕获APK运行时的错误日志（ERROR/FATAL级别）⭐新增
+- 🔄 **并发监控** - 埋点监听和错误日志同时运行，互不干扰 ⭐新增
 - 📸 **自动截图功能** - 在检测到埋点时自动截图记录
 - 📊 **美观HTML报告** - 生成响应式、交互式的测试报告
-- 🔄 **实时进度监控** - 动态显示埋点发现进度和统计信息
+- 📁 **时间戳目录** - 每次测试结果独立保存到带时间戳的文件夹 ⭐新增
+- 🧹 **一键清理** - 清理测试数据时同时清理错误日志 ⭐新增
 - 🏗️ **模块化设计** - 清晰的架构，易于维护和扩展
 - ⚙️ **灵活配置** - 支持多种配置选项和自定义设置
 - 🛡️ **优雅错误处理** - 完善的异常处理和用户友好的错误提示
@@ -20,11 +23,14 @@
 ├── config.py                   # 配置管理模块
 ├── adb_manager.py             # ADB操作管理模块
 ├── log_parser.py              # 日志解析模块
+├── error_monitor.py           # 错误日志监控模块 ⭐新增
 ├── screenshot_manager.py      # 截图管理模块
 ├── report_generator.py        # 报告生成模块
 ├── event_listener.py          # 事件监听器模块
-├── 埋点测试框架.py             # 主应用入口
+├── main.py                    # 主应用入口
+├── fix_encoding.py            # Windows编码修复工具
 ├── requirements.txt           # 依赖包列表
+├── sample_events.xlsx         # 示例事件文件
 └── README.md                  # 项目说明文档
 ```
 
@@ -65,7 +71,7 @@ adb devices
 
 **方法一：直接运行主脚本**
 ```bash
-python 埋点测试框架.py [events_file_path]
+python main.py events.xlsx
 ```
 
 **方法二：作为Python包使用**
@@ -79,8 +85,14 @@ framework.run_test("events.xlsx")
 ### 5. 查看结果
 
 测试完成后会自动生成：
-- HTML测试报告（自动在浏览器中打开）
-- 截图文件夹（包含所有埋点触发时的截图）
+- **HTML测试报告**（自动在浏览器中打开）
+  - 位置：`埋点测试报告_YYYYMMDD_HHMMSS.html`
+  - 内容：埋点统计、参数详情、截图展示、错误日志摘要
+- **截图文件夹**（包含所有埋点触发时的截图）
+  - 位置：`screenshots/`
+- **错误日志文件** ⭐新增
+  - 位置：`D:/test_results/test_YYYYMMDD_HHMMSS/error_logs.txt`
+  - 内容：测试期间捕获的所有ERROR和FATAL级别日志
 
 ## 📖 详细使用说明
 
@@ -103,6 +115,13 @@ config.report.auto_open_browser = True
 # 配置事件文件
 config.event.events_file_path = "my_events.xlsx"
 config.event.auto_stop_when_complete = True
+
+# 配置错误日志监控 ⭐新增
+config.error_monitor.enabled = True  # 启用错误监控
+config.error_monitor.priority = "E"  # 捕获ERROR级别
+config.error_monitor.include_fatal = True  # 同时捕获FATAL
+config.error_monitor.output_dir = "D:/test_results"  # 输出目录
+config.error_monitor.tags = ["AndroidRuntime", "System.err"]  # 指定Tag（可选）
 ```
 
 ### 支持的日志格式
@@ -165,6 +184,12 @@ print(f"覆盖率: {status['coverage_rate']:.1f}%")
 - 参数提取和类型转换
 - 事件统计和去重处理
 
+### ErrorMonitor (错误日志监控) ⭐新增
+- 独立的错误日志捕获进程
+- 支持ERROR和FATAL级别过滤
+- 自动导出到带时间戳的目录
+- 与埋点监听并发运行，互不干扰
+
 ### ScreenshotManager (截图管理)
 - 自动截图触发和文件管理
 - 截图记录和历史追踪
@@ -174,11 +199,13 @@ print(f"覆盖率: {status['coverage_rate']:.1f}%")
 - 美观的HTML报告生成
 - 响应式设计，支持移动端查看
 - 丰富的统计图表和详细信息
+- 集成错误日志摘要显示
 
 ### EventListener (事件监听器)
 - 核心监听逻辑协调
 - 实时进度跟踪和用户交互
 - 优雅的启动和停止机制
+- 自动管理错误监控生命周期
 
 ## 🎨 报告预览
 
@@ -188,6 +215,50 @@ print(f"覆盖率: {status['coverage_rate']:.1f}%")
 - ✅ 已发现埋点详情（含参数和截图）
 - ❌ 未发现埋点列表
 - 📸 截图展示和链接
+- ⚠️ 错误日志摘要（前5条）⭐新增
+
+## 🔄 并发监控机制
+
+### 架构说明
+
+框架支持**埋点监听**和**错误日志监控**同时运行：
+
+```
+EventListener (事件监听器)
+    ├─ 埋点监听模块
+    │   ├─ ADB进程: logcat -s FA FA-SVC Unity
+    │   ├─ 处理线程: 解析埋点事件
+    │   └─ 输出: HTML报告 + 截图
+    │
+    └─ 错误监控模块
+        ├─ ADB进程: logcat *:E *:F
+        ├─ 处理线程: 捕获错误日志
+        └─ 输出: error_logs.txt
+```
+
+### 特点
+
+- ✅ **独立进程**：两个logcat进程互不干扰
+- ✅ **并发运行**：同时捕获埋点和错误日志
+- ✅ **数据隔离**：分别存储和管理
+- ✅ **自动管理**：统一启动、停止、导出
+
+### 使用示例
+
+```python
+# 默认情况下，错误监控会自动启动
+listener = EventListener()
+listener.load_events_from_file("events.xlsx")
+listener.start_listening()  # 同时启动埋点监听和错误监控
+
+# 查看实时状态
+status = listener.get_listening_status()
+print(f"埋点: {status['found_events_count']}/{status['target_events_count']}")
+print(f"错误: {status['error_logs_captured']} 条")
+
+# 停止监听（自动导出错误日志）
+listener.stop_listening()
+```
 
 ## 🛠️ 故障排除
 
@@ -252,6 +323,24 @@ logging.basicConfig(level=logging.DEBUG)
 3. 创建新的Issue描述问题
 
 ## 🔄 更新日志
+
+### v1.1.0 (2025-10-29)
+- ⭐ **新增错误日志监控功能**
+  - 并发捕获ERROR和FATAL级别日志
+  - 自动导出到带时间戳的目录
+  - 与埋点监听同时运行，互不干扰
+- 📁 **时间戳目录管理**
+  - 每次测试结果独立保存
+  - 格式：`D:/test_results/test_YYYYMMDD_HHMMSS/`
+- 🧹 **增强清理功能**
+  - 一键清理测试数据和错误日志
+  - 支持批量清理历史测试目录
+- 🔧 **Windows编码修复**
+  - 自动处理控制台编码问题
+  - 完美支持emoji和中文显示
+- 📊 **报告增强**
+  - HTML报告中显示错误日志摘要
+  - 提供错误日志文件链接
 
 ### v1.0.0 (2025-09-15)
 - ✨ 初始版本发布
